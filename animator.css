@@ -1,0 +1,461 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* The interpreter's List(Path) (or its error), shown as text before the
+   animation pane is built. */
+.output {
+  align-self: stretch;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cfe3ff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .output { padding-top: 48px; }
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+
+/* Overlaid on the bottom of the animation area when the code fails to parse or
+   evaluate; the last good drawing stays visible above it. */
+.error-banner {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 5;
+  max-height: 40%;
+  overflow: auto;
+  padding: 10px 14px;
+  background: rgba(60, 16, 24, 0.92);
+  border: 1px solid #c0485a;
+  border-radius: 6px;
+  color: #ffd6dc;
+}
+.error-title {
+  font-weight: 600;
+  color: #ff8a9a;
+  margin-bottom: 4px;
+}
+.error-message {
+  margin: 0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Playback controls, overlaid on the top-right of the animation area. */
+.controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  background: rgba(26, 26, 46, 0.88);
+  border: 1px solid #3a3a5e;
+  border-radius: 6px;
+}
+.control-buttons { display: flex; gap: 6px; }
+.slider {
+  display: grid;
+  grid-template-columns: 4.5em 140px 3.5em;
+  align-items: center;
+  gap: 8px;
+  font-family: monospace;
+  font-size: 12px;
+}
+.slider-label { color: #b8a888; }
+.slider-value { color: #e8d8b0; text-align: right; }
+.slider input { width: 100%; accent-color: #8a8aca; }
+
+/* The drawing menu, at the top of the playback controls. */
+.drawing-menu { display: flex; }
+.drawing-select {
+  flex: 1;
+  background: #2a2a4a;
+  color: #e8d8b0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  padding: 4px 6px;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+/* Overlay toggles: one small button per example, its icon drawn in the
+   overlay's colour. Lit up while that overlay is showing. */
+.overlay-row {
+  display: grid;
+  grid-template-columns: 4.5em 1fr;
+  align-items: center;
+  gap: 8px;
+  font-family: monospace;
+  font-size: 12px;
+}
+.overlay-buttons { display: flex; gap: 6px; }
+.overlay-btn {
+  --overlay-color: #e8d8b0;
+  width: 30px;
+  height: 30px;
+  padding: 3px;
+  display: inline-flex;
+  background: #2a2a4a;
+  color: #8a8aaa;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.overlay-btn:hover { background: #3a3a5e; color: var(--overlay-color); }
+.overlay-btn.active {
+  color: var(--overlay-color);
+  border-color: var(--overlay-color);
+  background: #1a1a32;
+  box-shadow: 0 0 0 1px var(--overlay-color) inset;
+}
+.overlay-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.overlay-icon {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.overlay-icon polyline { vector-effect: non-scaling-stroke; }
+
+/* ── Earthquake simulator ─────────────────────────────────────────────────── */
+
+/* The screen shake moves the scene, so let it move smoothly. */
+#quake-canvas { will-change: transform; }
+
+.hidden-canvas { display: none; }
+#quake-canvas { cursor: crosshair; }
+
+.quake-controls,
+.quake-controls button,
+.quake-controls input,
+.mode-btn {
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.mode-btn {
+  background: linear-gradient(180deg, #4a3422, #3a281a);
+  color: #ffd9a0;
+  border: 1px solid rgba(255, 207, 138, 0.35);
+  border-radius: 10px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+  transition: background 0.15s, border-color 0.15s;
+}
+.mode-btn:hover { border-color: rgba(255, 207, 138, 0.7); }
+
+.quake-controls {
+  gap: 10px;
+  padding: 16px;
+  overflow-y: auto;
+  background: rgba(14, 16, 28, 0.96);
+}
+.quake-section-title {
+  margin-top: 8px;
+  color: rgba(255, 217, 160, 0.7);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+.building-rows { display: flex; flex-direction: column; gap: 6px; }
+.building-row {
+  display: grid;
+  grid-template-columns: 8.8em 1fr 2.8em;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+.building-row input { width: 100%; accent-color: #e0a868; }
+.building-row .slider-value {
+  font-variant-numeric: tabular-nums;
+  color: rgba(243, 234, 214, 0.7);
+  font-family: inherit;
+}
+.building-btn, .text-btn, .quake-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #e9e0cc;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 9px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.building-btn:hover, .text-btn:hover, .quake-go:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.building-btn.active, .quake-go.active {
+  background: rgba(255, 190, 110, 0.14);
+  border-color: rgba(255, 207, 138, 0.6);
+  color: #ffd9a0;
+}
+.building-btn:disabled, .text-btn:disabled, .quake-go:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.building-icon { font-size: 14px; }
+.quake-go { font-weight: 650; }
+.quake-controls .slider {
+  grid-template-columns: 5.6em 1fr 3.4em;
+  font-family: inherit;
+  font-size: 12px;
+}
+.quake-controls .slider-label { color: rgba(243, 234, 214, 0.6); }
+.quake-controls .slider-value { font-variant-numeric: tabular-nums; font-weight: 600; }
+.shake-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: rgba(243, 234, 214, 0.65);
+  cursor: pointer;
+}
+.shake-toggle input { accent-color: #e0a868; }
+
+/* The simulator uses the whole pane: a wide cross-section, with its controls
+   docked on the right rather than covering part of the city. */
+.canvas-area.quake-area { align-items: stretch; justify-content: stretch; }
+.quake-area #quake-canvas { flex: 1; min-width: 0; width: auto; height: 100%; }
+/* A fixed width, so that the scene keeps the rest of the pane. */
+.quake-area .quake-controls {
+  width: 300px;
+  position: relative;
+  top: 0;
+  right: 0;
+  flex-shrink: 0;
+  max-height: none;
+  height: 100%;
+  border-radius: 0;
+  border-width: 0 0 0 1px;
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+/* The tree layer: a two-way segmented control. */
+.segmented {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+}
+.segmented-label {
+  padding: 0 8px 0 6px;
+  font-size: 11.5px;
+  color: rgba(243, 234, 214, 0.55);
+}
+.segment {
+  flex: 1;
+  background: transparent;
+  color: rgba(243, 234, 214, 0.7);
+  border: 0;
+  border-radius: 7px;
+  padding: 5px 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.segment:hover { color: #f3ead6; }
+.segment.active { background: rgba(143, 227, 160, 0.16); color: #bff2cb; }
+
+.quake-area .building-row { grid-template-columns: 8.9em 1fr 2.4em; gap: 7px; }
+.quake-area .slider { grid-template-columns: 5.8em 1fr 3.2em; }
+.quake-hint {
+  margin: -4px 0 2px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: rgba(243, 234, 214, 0.5);
+}
+
+.quake-controls .control-buttons button { white-space: nowrap; }
+
+.quake-sliders { display: flex; flex-direction: column; gap: 8px; }
+
+.quake-play .quake-start { min-width: 112px; justify-content: center; }
